@@ -6,14 +6,164 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 let currentUser = null;
 let chartsInitialized = false;
 
-// Auto-detectar al cargar la página si ya existe un usuario o si ya completó la trivia
+// =========================================================
+// DATOS DINÁMICOS DE EVENTOS (CARRUSEL SUPERIOR ESTILO NFL)
+// Prioridad automática: 1. En Vivo -> 2. Próximos -> 3. Final
+// =========================================================
+const teamEventsData = [
+  {
+    id: 'ev-live-1',
+    status: 'live', // 'live' | 'upcoming' | 'final'
+    statusLabel: 'EN VIVO • 3Q',
+    week: 'Semana 7',
+    homeTeam: 'Red Wolves',
+    awayTeam: 'Borregos',
+    homeScore: '14',
+    awayScore: '10',
+    footerText: 'Campo Principal • 06:42 3er Cuarto',
+    description: 'Duelo divisional intenso. La defensiva de Red Wolves acaba de frenar en 4ta oportunidad.',
+    targetScreen: 'stats-screen',
+    targetBtnText: 'Ver Estadísticas del Equipo'
+  },
+  {
+    id: 'ev-next-1',
+    status: 'upcoming',
+    statusLabel: 'PRÓXIMO',
+    week: 'Semana 8',
+    homeTeam: 'Red Wolves',
+    awayTeam: 'Águilas Blancas',
+    homeScore: '-',
+    awayScore: '-',
+    footerText: 'Sábado • 13:00 HRS • Estadio Local',
+    description: 'Prepárate para el siguiente encuentro en casa. ¡Participa en la trivia previa al kickoff!',
+    targetScreen: 'roster-screen',
+    targetBtnText: 'Revisar Roster Oficial'
+  },
+  {
+    id: 'ev-next-2',
+    status: 'upcoming',
+    statusLabel: 'PRÓXIMO',
+    week: 'Semana 9',
+    homeTeam: 'Leones',
+    awayTeam: 'Red Wolves',
+    homeScore: '-',
+    awayScore: '-',
+    footerText: 'Sábado • 15:00 HRS • Visita',
+    description: 'Cierre de temporada regular fuera de casa.',
+    targetScreen: 'roster-screen',
+    targetBtnText: 'Ver Jugadores Clave'
+  },
+  {
+    id: 'ev-final-4',
+    status: 'final',
+    statusLabel: 'FINAL',
+    week: 'Jornada 4',
+    homeTeam: 'Red Wolves',
+    awayTeam: 'Potros',
+    homeScore: '16',
+    awayScore: '13',
+    footerText: 'Finalizado • Galería disponible',
+    description: 'Gran victoria en casa con destacada actuación terrestre de Moisés Díaz (#20).',
+    targetScreen: 'photos-screen',
+    targetBtnText: 'Ver Fotos Jornada 4'
+  },
+  {
+    id: 'ev-final-2',
+    status: 'final',
+    statusLabel: 'FINAL',
+    week: 'Jornada 2',
+    homeTeam: 'Pumas',
+    awayTeam: 'Red Wolves',
+    homeScore: '14',
+    awayScore: '7',
+    footerText: 'Finalizado • Galería disponible',
+    description: 'Revive las mejores postales fotográficas de la Jornada 2.',
+    targetScreen: 'photos-screen',
+    targetBtnText: 'Ver Fotos Jornada 2'
+  }
+];
+
+function renderEventsCarousel(eventsList = teamEventsData) {
+  const carousel = document.getElementById('events-carousel');
+  if (!carousel) return;
+
+  // Ordenar: En vivo (1) -> Próximos (2) -> Finalizados (3)
+  const priorityMap = { live: 1, upcoming: 2, final: 3 };
+  const sortedEvents = [...eventsList].sort((a, b) => {
+    return (priorityMap[a.status] || 99) - (priorityMap[b.status] || 99);
+  });
+
+  carousel.innerHTML = '';
+
+  sortedEvents.forEach(ev => {
+    const card = document.createElement('div');
+    card.className = `event-card ${ev.status === 'live' ? 'is-live' : ''} ${ev.status === 'upcoming' ? 'is-upcoming' : ''}`;
+    card.onclick = () => openEventModal(ev);
+
+    const liveDotHtml = ev.status === 'live' ? '<span class="live-dot"></span>' : '';
+
+    card.innerHTML = `
+      <div class="event-card-top">
+        <span class="ev-badge ${ev.status}">${liveDotHtml}${ev.statusLabel}</span>
+        <span class="ev-week">${ev.week}</span>
+      </div>
+      <div class="ev-matchup">
+        <div class="ev-team-row ${ev.homeTeam.includes('Red Wolves') ? 'highlight-team' : ''}">
+          <span>${ev.homeTeam}</span>
+          <span class="ev-score-val">${ev.homeScore}</span>
+        </div>
+        <div class="ev-team-row ${ev.awayTeam.includes('Red Wolves') ? 'highlight-team' : ''}">
+          <span>${ev.awayTeam}</span>
+          <span class="ev-score-val">${ev.awayScore}</span>
+        </div>
+      </div>
+      <div class="ev-footer-time">${ev.footerText}</div>
+    `;
+
+    carousel.appendChild(card);
+  });
+}
+
+function openEventModal(ev) {
+  const modal = document.getElementById('event-modal');
+  if (!modal) return;
+
+  document.getElementById('ev-modal-status').textContent = `${ev.statusLabel} • ${ev.week}`;
+  document.getElementById('ev-modal-title').textContent = `${ev.homeTeam} vs ${ev.awayTeam}`;
+  document.getElementById('ev-modal-meta').textContent = ev.footerText;
+  document.getElementById('ev-modal-score').textContent =
+    ev.status === 'upcoming' ? 'VS' : `${ev.homeScore} - ${ev.awayScore}`;
+  document.getElementById('ev-modal-desc').textContent = ev.description;
+
+  const actionBtn = document.getElementById('ev-modal-action-btn');
+  actionBtn.textContent = ev.targetBtnText || 'Continuar';
+  actionBtn.onclick = () => {
+    closeEventModal();
+    showScreen(ev.targetScreen || 'stats-screen');
+  };
+
+  modal.classList.remove('hidden');
+}
+
+function closeEventModal(event) {
+  if (event && event.target && event.target.id !== 'event-modal') return;
+  document.getElementById('event-modal').classList.add('hidden');
+}
+
+// =========================================================
+// INICIALIZACIÓN Y GESTIÓN DE SESIÓN
+// =========================================================
 document.addEventListener('DOMContentLoaded', () => {
+  // Renderizar el carrusel superior de eventos ordenado
+  renderEventsCarousel();
+
   const savedUser = localStorage.getItem('rw_user');
   const savedCompleted = localStorage.getItem('rw_completed');
   const savedScore = localStorage.getItem('rw_score');
 
   if (savedUser) {
     currentUser = JSON.parse(savedUser);
+    updateUserUI();
 
     if (savedCompleted === 'true') {
       score = parseInt(savedScore || '0', 10);
@@ -24,10 +174,31 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('welcome-message').textContent = `Hola de nuevo, ${currentUser.name}. ¡Demuestra tus conocimientos!`;
       showScreen('start-screen');
     }
+  } else {
+    showScreen('auth-screen');
   }
 });
 
-// Control de pantallas (SPA)
+function updateUserUI() {
+  const headerBadge = document.getElementById('header-user-badge');
+  const profileName = document.getElementById('profile-name-display');
+  const profileEmail = document.getElementById('profile-email-display');
+
+  if (currentUser) {
+    if (headerBadge) {
+      headerBadge.textContent = currentUser.name;
+      headerBadge.classList.remove('hidden');
+    }
+    if (profileName) profileName.textContent = currentUser.name;
+    if (profileEmail) profileEmail.textContent = currentUser.email;
+  } else {
+    if (headerBadge) headerBadge.classList.add('hidden');
+    if (profileName) profileName.textContent = 'Aficionado Red Wolves';
+    if (profileEmail) profileEmail.textContent = 'Sin registro activo';
+  }
+}
+
+// Control de pantallas (SPA móvil)
 function showScreen(screenId) {
   const screens = [
     'auth-screen',
@@ -36,7 +207,8 @@ function showScreen(screenId) {
     'result-screen',
     'photos-screen',
     'stats-screen',
-    'roster-screen'
+    'roster-screen',
+    'more-screen'
   ];
 
   screens.forEach(id => {
@@ -50,6 +222,22 @@ function showScreen(screenId) {
   if (targetScreen) {
     targetScreen.classList.remove('hidden');
   }
+
+  // Controlar visibilidad de la barra inferior (ocultar en Login y durante Quiz activo)
+  const bottomNav = document.getElementById('bottom-nav');
+  if (bottomNav) {
+    if (screenId === 'auth-screen' || screenId === 'quiz-screen') {
+      bottomNav.classList.add('hidden');
+    } else {
+      bottomNav.classList.remove('hidden');
+    }
+  }
+
+  // Actualizar pestaña activa en la barra inferior
+  updateBottomNavActive(screenId);
+
+  // Volver arriba suavemente al cambiar de pestaña en móvil
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // Renderizar gráficas cuando se ingrese a estadísticas
   if (screenId === 'stats-screen' && !chartsInitialized) {
@@ -69,6 +257,29 @@ function showScreen(screenId) {
   }
 }
 
+function updateBottomNavActive(screenId) {
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(item => item.classList.remove('active'));
+
+  const triviaScreens = ['start-screen', 'result-screen', 'quiz-screen'];
+  const targetTab = triviaScreens.includes(screenId) ? 'trivia' : screenId;
+
+  const activeBtn = document.querySelector(`.nav-item[data-tab="${targetTab}"]`);
+  if (activeBtn) {
+    activeBtn.classList.add('active');
+  }
+}
+
+// Navegación inteligente para la pestaña Trivia del menú inferior
+function navigateTriviaTab() {
+  const savedCompleted = localStorage.getItem('rw_completed');
+  if (savedCompleted === 'true') {
+    showScreen('result-screen');
+  } else {
+    showScreen('start-screen');
+  }
+}
+
 function handleRegister(event) {
   event.preventDefault();
 
@@ -83,6 +294,7 @@ function handleRegister(event) {
   };
 
   localStorage.setItem('rw_user', JSON.stringify(currentUser));
+  updateUserUI();
 
   showScreen('start-screen');
   document.getElementById('welcome-message').textContent = `Hola, ${currentUser.name}. ¡Demuestra tus conocimientos!`;
@@ -94,9 +306,81 @@ function resetSession() {
   localStorage.removeItem('rw_score');
   localStorage.removeItem('rw_feedback_shown');
   currentUser = null;
+  updateUserUI();
   showScreen('auth-screen');
 }
 
+// =========================================================
+// FILTROS DE ROSTER Y GALERÍA ESTILO APP NFL
+// =========================================================
+function filterRoster(position, btnElement) {
+  document.querySelectorAll('#roster-screen .chip-btn').forEach(b => b.classList.remove('active'));
+  if (btnElement) btnElement.classList.add('active');
+
+  const sections = document.querySelectorAll('.roster-section');
+  sections.forEach(sec => {
+    if (position === 'ALL' || sec.dataset.pos === position) {
+      sec.classList.remove('hidden');
+    } else {
+      sec.classList.add('hidden');
+    }
+  });
+}
+
+function searchRoster(query) {
+  const term = query.toLowerCase().trim();
+  const sections = document.querySelectorAll('.roster-section');
+
+  sections.forEach(section => {
+    const cards = section.querySelectorAll('.player-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      if (text.includes(term)) {
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    if (visibleCount === 0 && term !== '') {
+      section.classList.add('hidden');
+    } else if (term !== '') {
+      section.classList.remove('hidden');
+    }
+  });
+}
+
+function filterPhotos(jornada, btnElement) {
+  document.querySelectorAll('#photos-screen .chip-btn').forEach(b => b.classList.remove('active'));
+  if (btnElement) btnElement.classList.add('active');
+
+  const groups = document.querySelectorAll('.gallery-group');
+  groups.forEach(group => {
+    if (jornada === 'all' || group.dataset.jornada === jornada) {
+      group.classList.remove('hidden');
+    } else {
+      group.classList.add('hidden');
+    }
+  });
+}
+
+function openPhotoModal(src, caption) {
+  const modal = document.getElementById('photo-modal');
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-caption').textContent = caption;
+  modal.classList.remove('hidden');
+}
+
+function closePhotoModal() {
+  document.getElementById('photo-modal').classList.add('hidden');
+}
+
+// =========================================================
+// BANCO DE PREGUNTAS Y MOTOR DE TRIVIA
+// =========================================================
 const questionBank = [
   { question: "¿Cuántos jugadores por equipo están en el campo al mismo tiempo durante una jugada?", options: ["10", "11", "12", "15"], correct: 1 },
   { question: "¿Cuántas oportunidades (downs) tiene la ofensiva para avanzar un mínimo de 10 yardas?", options: ["3", "5", "4", "6"], correct: 2 },
@@ -253,7 +537,9 @@ async function showResults() {
   }
 }
 
-// Inicialización de Gráficas de Radar con estilos oscuros optimizados
+// =========================================================
+// GRÁFICAS DE RADAR (CHART.JS)
+// =========================================================
 function initRadarCharts() {
   const commonRadarOptions = {
     responsive: true,
@@ -408,7 +694,9 @@ function initRadarCharts() {
   });
 }
 
+// =========================================================
 // LÓGICA DEL MODAL DE VALORACIÓN
+// =========================================================
 let currentRating = 0;
 
 function openFeedbackModal() {

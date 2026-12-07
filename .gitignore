@@ -1,0 +1,41 @@
+# ==========================================
+# ANDROID STUDIO & GRADLE
+# ==========================================
+# Archivos compilados y APKs
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Carpetas de compilación y caché
+build/
+app/build/
+.gradle/
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Configuración local de tu PC (rutas del SDK)
+local.properties
+
+# Archivos específicos del IDE (Android Studio / IntelliJ)
+*.iml
+.idea/
+!/.idea/codeStyles
+!/.idea/runConfigurations
+
+# Registros y temporales del sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# CAPACITOR & NODE
+# ==========================================
+node_modules/
+
+# Capacitor regenera esta carpeta cada vez que ejecutas "npx cap copy"
+android/app/src/main/assets/public/
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/

@@ -2,53 +2,137 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trivia Red Wolves</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Red Wolves App</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <div class="quiz-container">
-    <!-- Pantalla de Registro / Login -->
-    <div id="auth-screen" class="auth-screen">
-      <h1>¡Bienvenido a la Trivia de los Red Wolves!</h1>
-      <h1>¡Completa el registro, juega la trivia y participa por tarjetas de regalo de $500 pesos!</h1>
-      <img src="imagenes/logo-red-woves-negro.jpg" alt="Logo Red Wolves">
-      <p>Ingresa tus datos para comenzar a jugar</p>
-      
-      <form id="auth-form" onsubmit="handleRegister(event)">
-        <div class="input-group">
-          <input type="text" id="user-name" placeholder="Tu Nombre o Nickname" required />
+  <!-- CABECERA SUPERIOR ESTILO NFL + CARRUSEL DE EVENTOS -->
+  <header id="app-header" class="nfl-header">
+    <div class="top-brand-bar">
+      <div class="brand-left">
+        <img src="imagenes/logo-red-woves-negro.jpg" alt="Red Wolves" class="header-logo">
+        <div class="brand-titles">
+          <span class="brand-name">RED WOLVES</span>
+          <span class="brand-sub">GAMEDAY HUB</span>
         </div>
-        <div class="input-group">
-          <input type="email" id="user-email" placeholder="Correo electrónico" required />
-        </div>
-        <div class="input-group">
-          <input type="text" id="user-social" placeholder="Usuario de Instagram / Twitter (opcional)" />
-        </div>
-        <button type="submit" class="btn-start">Registrarse e Ingresar</button>
-      </form>
-      <p>Traída a ustedes por</p>
-      <img src="imagenes/Logo-netcloudservices.png" alt="Logo Netcloud Services">
+      </div>
+      <div class="brand-right">
+        <span id="header-user-badge" class="user-pill hidden" onclick="showScreen('more-screen')">Invitado</span>
+        <a href="juegos/juego.html" class="mini-game-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+          Jugar
+        </a>
+      </div>
     </div>
 
-    <!-- Pantalla de Inicio -->
+    <!-- Carrusel Horizontal de Eventos (En Vivo y Próximos fijados primero) -->
+    <div class="scoreboard-strip-wrapper">
+      <div id="events-carousel" class="scoreboard-strip">
+        <!-- Se llena dinámicamente desde script.js -->
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DE VISTAS -->
+  <main class="quiz-container app-main">
+
+    <!-- Pantalla de Registro / Login -->
+    <div id="auth-screen" class="auth-screen">
+      <div class="hero-card">
+        <img src="imagenes/logo-red-woves-negro.jpg" alt="Logo Red Wolves" class="hero-logo">
+        <span class="badge-promo">FAN PASS OFICIAL</span>
+        <h1>¡Bienvenido a los Red Wolves!</h1>
+        <p class="subtitle-highlight">Completa tu registro, juega la trivia y participa por tarjetas de regalo de $500 pesos.</p>
+        
+        <form id="auth-form" onsubmit="handleRegister(event)">
+          <div class="input-group">
+            <input type="text" id="user-name" placeholder="Tu Nombre o Nickname" required />
+          </div>
+          <div class="input-group">
+            <input type="email" id="user-email" placeholder="Correo electrónico" required />
+          </div>
+          <div class="input-group">
+            <input type="text" id="user-social" placeholder="Usuario de Instagram / Twitter (opcional)" />
+          </div>
+          <button type="submit" class="btn-start btn-full">Registrarse e Ingresar</button>
+        </form>
+
+        <div class="sponsor-footer">
+          <span>Traída a ustedes por</span>
+          <img src="imagenes/Logo-netcloudservices.png" alt="Logo Netcloud Services" class="sponsor-logo">
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla de Inicio (Trivia Hub) -->
     <div id="start-screen" class="start-screen hidden">
-      <h1>¡Trivia De Los Red Wolves!</h1>
-      <img src="imagenes/logo-red-woves-negro.jpg" alt="Logo Red Wolves">
-      <p id="welcome-message"></p>
-      <p>Responderás 7 preguntas aleatorias sobre fútbol americano. Tienes 12 segundos por pregunta.</p>
-      <button class="btn-start" onclick="startQuiz()">Comenzar</button>
+      <div class="hero-card">
+        <span class="badge-promo">DESAFÍO SEMANAL</span>
+        <img src="imagenes/logo-red-woves-negro.jpg" alt="Logo Red Wolves" class="hero-logo">
+        <h1>¡Trivia Red Wolves!</h1>
+        <p id="welcome-message" class="welcome-text"></p>
+        <div class="trivia-rules-box">
+          <div class="rule-item">
+            <strong>7</strong>
+            <span>Preguntas</span>
+          </div>
+          <div class="rule-divider"></div>
+          <div class="rule-item">
+            <strong>12s</strong>
+            <span>Por jugada</span>
+          </div>
+          <div class="rule-divider"></div>
+          <div class="rule-item">
+            <strong>700</strong>
+            <span>Pts máx.</span>
+          </div>
+        </div>
+        <button class="btn-start btn-full" onclick="startQuiz()">Comenzar Kickoff</button>
+      </div>
+
+      <!-- Accesos rápidos estilo NFL Home -->
+      <div class="section-header-row">
+        <h3>Explorar Equipo</h3>
+      </div>
+      <div class="quick-cards-grid">
+        <div class="quick-card" onclick="showScreen('stats-screen')">
+          <span class="qc-tag">SEMANA 6</span>
+          <h4>Estadísticas</h4>
+          <p>643 yd totales y radares por posición</p>
+        </div>
+        <div class="quick-card" onclick="showScreen('roster-screen')">
+          <span class="qc-tag">PLANTILLA</span>
+          <h4>Roster Oficial</h4>
+          <p>Consulta números, edades y posiciones</p>
+        </div>
+        <div class="quick-card" onclick="showScreen('photos-screen')">
+          <span class="qc-tag">GALERÍA</span>
+          <h4>Jornadas 2 y 4</h4>
+          <p>Las mejores jugadas en el emparrillado</p>
+        </div>
+        <a href="juegos/juego.html" class="quick-card quick-card-accent">
+          <span class="qc-tag">ARCADE</span>
+          <h4>Minijuego</h4>
+          <p>Pon a prueba tus reflejos en el campo</p>
+        </a>
+      </div>
     </div>
 
     <!-- Pantalla de Preguntas -->
     <div id="quiz-screen" class="hidden">
-      <div class="header-info">
-        <span id="question-number">Pregunta 1/7</span>
+      <div class="quiz-hud">
+        <div class="hud-left">
+          <span class="hud-label">DOWN &amp; DRIVE</span>
+          <span id="question-number" class="hud-value">Pregunta 1/7</span>
+        </div>
         <div id="timer" class="timer-circle">12</div>
       </div>
       
-      <h2 id="question-text" class="question-title">Texto de la pregunta</h2>
+      <div class="question-box">
+        <h2 id="question-text" class="question-title">Texto de la pregunta</h2>
+      </div>
 
       <div class="options-grid">
         <button class="btn-option opt-0" onclick="selectAnswer(0)"></button>
@@ -60,55 +144,80 @@
 
     <!-- Pantalla de Resultados -->
     <div id="result-screen" class="result-screen hidden">
-      <h1>¡Juego Terminado!</h1>
-      <img src="imagenes/logo-red-woves-negro.jpg" alt="Logo Red Wolves">
-      <p id="score-text">Obtuviste X de 700 puntos</p>
-      
-      <h3>Opciones del equipo</h3>
-      <div class="results-menu">
-        <button class="btn-menu" onclick="showScreen('photos-screen')">Ver fotos de las jornadas deportivas</button>
-        <button class="btn-menu" onclick="showScreen('stats-screen')">Estadísticas del equipo y jugadores</button>
-        <button class="btn-menu" onclick="showScreen('roster-screen')">Revisar el roster de jugadores</button>
+      <div class="hero-card">
+        <span class="badge-promo">MARCADOR FINAL</span>
+        <img src="imagenes/logo-red-woves-negro.jpg" alt="Logo Red Wolves" class="hero-logo">
+        <h1>¡Juego Terminado!</h1>
+        <p id="score-text" class="score-highlight">Obtuviste X de 700 puntos</p>
+        
+        <div class="results-menu">
+          <button class="btn-menu" onclick="showScreen('stats-screen')">📊 Estadísticas del equipo y jugadores</button>
+          <button class="btn-menu" onclick="showScreen('roster-screen')">🏈 Revisar el roster de jugadores</button>
+          <button class="btn-menu" onclick="showScreen('photos-screen')">📸 Ver fotos de las jornadas deportivas</button>
+        </div>
+
+        <a href="juegos/juego.html" class="btn-start btn-full">Prueba el Minijuego</a>
+        <a href="https://www.instagram.com/arkansasstatemx/" class="btn-outline-red" target="_blank">Síguenos en Instagram</a>
       </div>
-      <a href="juegos/juego.html" class="btn-start" target="_blank">Prueba el Juego</a>
-      <a href="https://www.instagram.com/arkansasstatemx/" class="btn-restart" target="_blank">Síguenos en Instagram</a>
     </div>
 
     <!-- Pantalla: Fotos de Jornadas -->
     <div id="photos-screen" class="hidden">
-      <h2>Fotos de las Jornadas</h2>
-      <div class="photos-gallery">
-        <h3>Jornada 2</h3>
-        <img src="imagenes/1.JPG" alt="Jornada 2">
-        <img src="imagenes/5.JPG" alt="Jornada 2">
-        <img src="imagenes/7.JPG" alt="Jornada 2">
-        <img src="imagenes/9.JPG" alt="Jornada 2">
-        <img src="imagenes/11.JPG" alt="Jornada 2">
-        <img src="imagenes/13.JPG" alt="Jornada 2">
-        <img src="imagenes/15.JPG" alt="Jornada 2">
-        <img src="imagenes/17.JPG" alt="Jornada 2">
-        <img src="imagenes/19.JPG" alt="Jornada 2">
-        <img src="imagenes/21.JPG" alt="Jornada 2">
-        <img src="imagenes/23.JPG" alt="Jornada 2">
-        <h3>Jornada 4</h3>
-        <img src="imagenes/111.JPG" alt="Jornada 4">
-        <img src="imagenes/3.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8653.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8683.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8717.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8772.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8782.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8898.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_8958.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_9009.JPG" alt="Jornada 4">
-        <img src="imagenes/IMG_9122.JPG" alt="Jornada 4">
+      <div class="view-header">
+        <h2>Galería de Jornadas</h2>
+        <span class="view-subtitle">Toca una foto para ampliarla</span>
       </div>
-      <button class="btn-start" onclick="showScreen('result-screen')">Volver a Resultados</button>
+
+      <!-- Filtros horizontales estilo NFL -->
+      <div class="filter-chips-bar">
+        <button class="chip-btn active" onclick="filterPhotos('all', this)">Todas</button>
+        <button class="chip-btn" onclick="filterPhotos('j2', this)">Jornada 2</button>
+        <button class="chip-btn" onclick="filterPhotos('j4', this)">Jornada 4</button>
+      </div>
+
+      <div class="photos-gallery" id="photos-gallery-grid">
+        <div class="gallery-group" data-jornada="j2">
+          <h3 class="gallery-section-title">Jornada 2</h3>
+          <div class="gallery-grid-inner">
+            <img src="imagenes/1.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/5.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/7.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/9.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/11.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/13.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/15.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/17.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/19.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/21.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+            <img src="imagenes/23.JPG" alt="Jornada 2" onclick="openPhotoModal(this.src, 'Jornada 2')">
+          </div>
+        </div>
+
+        <div class="gallery-group" data-jornada="j4">
+          <h3 class="gallery-section-title">Jornada 4</h3>
+          <div class="gallery-grid-inner">
+            <img src="imagenes/111.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/3.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8653.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8683.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8717.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8772.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8782.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8898.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_8958.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_9009.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+            <img src="imagenes/IMG_9122.JPG" alt="Jornada 4" onclick="openPhotoModal(this.src, 'Jornada 4')">
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Pantalla: Estadísticas con Gráficas de Radar -->
     <div id="stats-screen" class="hidden">
-      <h2>Estadísticas del Equipo (Semana 6)</h2>
+      <div class="view-header">
+        <h2>Estadísticas del Equipo</h2>
+        <span class="view-subtitle">Acumulado • Semana 6</span>
+      </div>
       
       <!-- Tarjetas KPI -->
       <div class="stats-summary-grid">
@@ -154,7 +263,7 @@
           </div>
 
           <div class="chart-card">
-            <h3>Receptores (Volumen, Eficiencia y Explosividad)</h3>
+            <h3>Receptores (Volumen y Explosividad)</h3>
             <div class="chart-container">
               <canvas id="wrChart"></canvas>
             </div>
@@ -168,18 +277,37 @@
           </div>
         </div>
       </div>
-
-      <button class="btn-start" onclick="showScreen('result-screen')">Volver a Resultados</button>
     </div>
 
     <!-- Pantalla: Roster Rediseñado -->
     <div id="roster-screen" class="hidden">
-      <h2>Roster de Jugadores</h2>
+      <div class="view-header">
+        <h2>Roster Oficial</h2>
+        <span class="view-subtitle">Temporada Regular</span>
+      </div>
+
+      <!-- Buscador y Filtros por Posición estilo App NFL -->
+      <div class="roster-controls">
+        <input type="text" id="roster-search" class="roster-search-input" placeholder="Buscar jugador o #jersey..." oninput="searchRoster(this.value)">
+        <div class="filter-chips-bar">
+          <button class="chip-btn active" onclick="filterRoster('ALL', this)">Todos</button>
+          <button class="chip-btn" onclick="filterRoster('QB', this)">QB</button>
+          <button class="chip-btn" onclick="filterRoster('RB', this)">RB</button>
+          <button class="chip-btn" onclick="filterRoster('WR', this)">WR</button>
+          <button class="chip-btn" onclick="filterRoster('TE', this)">TE</button>
+          <button class="chip-btn" onclick="filterRoster('OL', this)">OL</button>
+          <button class="chip-btn" onclick="filterRoster('DL', this)">DL</button>
+          <button class="chip-btn" onclick="filterRoster('LB', this)">LB</button>
+          <button class="chip-btn" onclick="filterRoster('CB', this)">CB</button>
+          <button class="chip-btn" onclick="filterRoster('SS', this)">SS</button>
+          <button class="chip-btn" onclick="filterRoster('FS', this)">FS</button>
+        </div>
+      </div>
       
       <div class="roster-container">
         
         <!-- Quarterbacks -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="QB">
           <div class="position-badge">Quarterbacks (QB)</div>
           <div class="players-grid">
             <div class="player-card">
@@ -214,7 +342,7 @@
         </div>
 
         <!-- Running Backs -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="RB">
           <div class="position-badge">Running Backs (RB)</div>
           <div class="players-grid">
             <div class="player-card">
@@ -270,7 +398,7 @@
         </div>
 
         <!-- Wide Receivers -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="WR">
           <div class="position-badge">Wide Receivers (WR)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#0</span><div class="player-info"><span class="player-name">GENARO FLORES LOBATO</span><span class="player-age">21 años</span></div></div>
@@ -289,7 +417,7 @@
         </div>
 
         <!-- Tight Ends -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="TE">
           <div class="position-badge">Tight Ends (TE)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#99</span><div class="player-info"><span class="player-name">JOSE CARLOS VALLEJO CABALLERO</span><span class="player-age">24 años</span></div></div>
@@ -297,7 +425,7 @@
         </div>
 
         <!-- Offensive Line -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="OL">
           <div class="position-badge">Offensive Line (OL)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#54</span><div class="player-info"><span class="player-name">ALAN REVUELTA DEL RIO</span><span class="player-age">21 años</span></div></div>
@@ -315,7 +443,7 @@
         </div>
 
         <!-- Defensive Line -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="DL">
           <div class="position-badge">Defensive Line (DL)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#24</span><div class="player-info"><span class="player-name">JAIME GAEL JIMENEZ CRUZ</span><span class="player-age">24 años</span></div></div>
@@ -334,7 +462,7 @@
         </div>
 
         <!-- Linebackers -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="LB">
           <div class="position-badge">Linebackers (LB)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#3</span><div class="player-info"><span class="player-name">PAOLO BOLIO FERNANDEZ DE LARA</span><span class="player-age">24 años</span></div></div>
@@ -353,7 +481,7 @@
         </div>
 
         <!-- Cornerbacks -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="CB">
           <div class="position-badge">Cornerbacks (CB)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#22</span><div class="player-info"><span class="player-name">JAIME FUENTES SANTILLAN</span><span class="player-age">25 años</span></div></div>
@@ -365,7 +493,7 @@
         </div>
 
         <!-- Strong Safety -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="SS">
           <div class="position-badge">Strong Safety (SS)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#11</span><div class="player-info"><span class="player-name">PATRICIO TREJO GUTIÉRREZ</span><span class="player-age">24 años</span></div></div>
@@ -376,7 +504,7 @@
         </div>
 
         <!-- Free Safety -->
-        <div class="roster-section">
+        <div class="roster-section" data-pos="FS">
           <div class="position-badge">Free Safety (FS)</div>
           <div class="players-grid">
             <div class="player-card"><span class="jersey-num">#34</span><div class="player-info"><span class="player-name">SANTIAGO CEREZO QUIZA</span><span class="player-age">19 años</span></div></div>
@@ -385,8 +513,115 @@
         </div>
 
       </div>
+    </div>
 
-      <button class="btn-start" onclick="showScreen('result-screen')">Volver a Resultados</button>
+    <!-- Pantalla: Más / Zona Fan y Juegos (Estilo pestaña "Más" de NFL App) -->
+    <div id="more-screen" class="hidden">
+      <div class="view-header">
+        <h2>Zona Fan &amp; Juegos</h2>
+        <span class="view-subtitle">Red Wolves Experience</span>
+      </div>
+
+      <div class="fan-profile-card">
+        <div class="fan-avatar">RW</div>
+        <div class="fan-details">
+          <strong id="profile-name-display">Aficionado Red Wolves</strong>
+          <span id="profile-email-display">Sin registro activo</span>
+        </div>
+      </div>
+
+      <div class="more-menu-list">
+        <a href="juegos/juego.html" class="more-item-card highlight-card">
+          <div class="more-item-info">
+            <span class="more-badge">ARCADE</span>
+            <h4>Minijuego Red Wolves</h4>
+            <p>Juega ahora desde la app y supera tu récord</p>
+          </div>
+          <span class="chevron">›</span>
+        </a>
+
+        <button class="more-item-card" onclick="openFeedbackModal()">
+          <div class="more-item-info">
+            <h4>Calificar la Aplicación</h4>
+            <p>Déjanos tus estrellas y comentarios</p>
+          </div>
+          <span class="chevron">›</span>
+        </button>
+
+        <a href="https://www.instagram.com/arkansasstatemx/" target="_blank" class="more-item-card">
+          <div class="more-item-info">
+            <h4>Instagram Oficial</h4>
+            <p>@arkansasstatemx • Noticias y avisos</p>
+          </div>
+          <span class="chevron">›</span>
+        </a>
+
+        <button class="more-item-card danger-item" onclick="resetSession()">
+          <div class="more-item-info">
+            <h4>Cambiar Usuario / Cerrar Sesión</h4>
+            <p>Reiniciar datos locales en este dispositivo</p>
+          </div>
+          <span class="chevron">›</span>
+        </button>
+      </div>
+
+      <div class="sponsor-footer">
+        <span>Patrocinador Oficial</span>
+        <img src="imagenes/Logo-netcloudservices.png" alt="Logo Netcloud Services" class="sponsor-logo">
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA ESTILO APP NFL -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-item active" data-tab="trivia" onclick="navigateTriviaTab()">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      <span>Trivia</span>
+    </button>
+
+    <button class="nav-item" data-tab="stats-screen" onclick="showScreen('stats-screen')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+      <span>Stats</span>
+    </button>
+
+    <button class="nav-item" data-tab="roster-screen" onclick="showScreen('roster-screen')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      <span>Roster</span>
+    </button>
+
+    <button class="nav-item" data-tab="photos-screen" onclick="showScreen('photos-screen')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+      <span>Fotos</span>
+    </button>
+
+    <button class="nav-item" data-tab="more-screen" onclick="showScreen('more-screen')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      <span>Más</span>
+    </button>
+  </nav>
+
+  <!-- Modal de Detalle Rápido de Evento (al tocar tarjeta del carrusel) -->
+  <div id="event-modal" class="modal-overlay hidden" onclick="closeEventModal(event)">
+    <div class="modal-content event-modal-box">
+      <button class="modal-close" onclick="closeEventModal()">&times;</button>
+      <span id="ev-modal-status" class="event-status-badge">EN VIVO</span>
+      <h3 id="ev-modal-title">Red Wolves vs Rival</h3>
+      <p id="ev-modal-meta" class="ev-meta-text">Jornada • Sede</p>
+      <div id="ev-modal-score" class="ev-score-big">14 - 7</div>
+      <p id="ev-modal-desc" class="ev-desc-text">Detalles del encuentro.</p>
+      <div class="ev-modal-actions">
+        <button class="btn-start btn-full" id="ev-modal-action-btn">Ver Estadísticas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visor de Foto a Pantalla Completa -->
+  <div id="photo-modal" class="modal-overlay hidden" onclick="closePhotoModal()">
+    <div class="photo-lightbox">
+      <button class="modal-close" onclick="closePhotoModal()">&times;</button>
+      <img id="lightbox-img" src="" alt="Vista previa">
+      <p id="lightbox-caption"></p>
     </div>
   </div>
 
@@ -395,7 +630,7 @@
     <div class="modal-content">
       <button class="modal-close" onclick="closeFeedbackModal()">&times;</button>
       <h2>¡Valora tu experiencia!</h2>
-      <p>Déjanos saber qué opinas de nuestra página:</p>
+      <p>Déjanos saber qué opinas de nuestra app:</p>
       
       <div class="rating-stars">
         <span onclick="setRating(1)">★</span>
@@ -407,7 +642,7 @@
 
       <textarea id="feedback-comment" placeholder="Escribe tu comentario aquí (opcional)..." rows="4"></textarea>
       
-      <button class="btn-start" onclick="submitFeedback()">Enviar Valoración</button>
+      <button class="btn-start btn-full" onclick="submitFeedback()">Enviar Valoración</button>
     </div>
   </div>
 
