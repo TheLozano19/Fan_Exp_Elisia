@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Red Wolves</string>
-    <string name="title_activity_main">Red Wolves</string>
-    <string name="package_name">com.elisia.fanexp</string>
-    <string name="custom_url_scheme">com.elisia.fanexp</string>
-</resources>
