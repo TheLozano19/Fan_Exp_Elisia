@@ -1,3 +1,7 @@
+Pasos a seguir para subir el proyecto a la Google Play Store
+https://gemini.google.com/share/d/1RH8qo9mhtluO8F9DYja7DniksJOqszS2?usp=sharing
+https://youtube.com/shorts/wApSTb8fNn8?si=tPGb-AtDxcZ0hR_j
+
 ##Arquitectura actual
 
 Para comprender cómo está construida y conectada la aplicación actualmente, puedes explorar los siguientes recursos interactivos:
